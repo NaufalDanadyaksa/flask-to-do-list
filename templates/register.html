@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <!-- TOAST -->
+<div id="toast"
+     class="fixed top-5 right-5 px-4 py-3 rounded-xl shadow-lg bg-gray-800 text-white opacity-0 pointer-events-none transition-all">
+</div>
+
+<script>
+function showToast(msg, type="success") {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+
+    if (type === "success") {
+        toast.className =  "fixed top-5 right-5 px-4 py-3 rounded-xl shadow-lg bg-emerald-600 text-white opacity-0 pointer-events-none transition-all";
+    } else {
+        toast.className =  "fixed top-5 right-5 px-4 py-3 rounded-xl shadow-lg bg-rose-600 text-white opacity-0 pointer-events-none transition-all";
+    }
+
+    setTimeout(() => toast.style.opacity = "1", 50);
+    setTimeout(() => toast.style.opacity = "0", 2500);
+}
+</script>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <script>
+      {% for category, message in messages %}
+        showToast("{{ message }}", "{{ category }}");
+      {% endfor %}
+    </script>
+  {% endif %}
+{% endwith %}
+
+  <body
+    class="bg-gray-900 text-white flex items-center justify-center min-h-screen"
+  >
+    <div class="bg-gray-800 p-8 rounded-2xl w-full max-w-md shadow-xl">
+      <h1 class="text-3xl font-bold text-indigo-300 mb-6">Create Account</h1>
+
+      <form method="POST" class="space-y-4">
+        <div>
+          <label class="block mb-1">Username</label>
+          <input
+            type="text"
+            name="username"
+            class="w-full bg-gray-700 px-3 py-2 rounded-lg border border-gray-600 focus:ring-2 focus:ring-indigo-400"
+          />
+        </div>
+
+        <div>
+          <label class="block mb-1">Password</label>
+          <input
+            type="password"
+            name="password"
+            class="w-full bg-gray-700 px-3 py-2 rounded-lg border border-gray-600 focus:ring-2 focus:ring-indigo-400"
+          />
+        </div>
+
+        <button
+          class="w-full bg-indigo-600 hover:bg-indigo-700 py-2 rounded-xl font-semibold"
+        >
+          Sign Up
+        </button>
+      </form>
+
+      <p class="mt-4 text-gray-400 text-sm">
+        Sudah punya akun?
+        <a href="/login" class="text-indigo-400 hover:underline">Login</a>
+      </p>
+    </div>
+
+    {% if toast %}
+    <script>
+      showToast("{{ toast }}", "{{ toast_type }}");
+    </script>
+    {% endif %}
+  </body>
+</html>

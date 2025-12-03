@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>TO-DO List Futuristic</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      /* Futuristic grid background */
+      body {
+        background: radial-gradient(circle at 20% 20%, #1a1c2b, #0d0f18 80%);
+        background-size: cover;
+      }
+
+      /* Subtle neon grid overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: 
+          linear-gradient(#ffffff10 1px, transparent 1px),
+          linear-gradient(90deg, #ffffff10 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        opacity: 0.06;
+      }
+
+      /* Glassmorphism container */
+      .glass {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      /* Neon glow on hover */
+      .neon:hover {
+        box-shadow: 0 0 15px #7f5af0, 0 0 30px #5eead4;
+      }
+    </style>
+  </head>
+<!-- TOAST -->
+<div id="toast"
+     class="fixed top-5 right-5 px-4 py-3 rounded-xl shadow-lg bg-gray-800 text-white opacity-0 pointer-events-none transition-all">
+</div>
+
+<script>
+function showToast(msg, type="success") {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+
+    if (type === "success") {
+        toast.className =  "fixed top-5 right-5 px-4 py-3 rounded-xl shadow-lg bg-emerald-600 text-white opacity-0 pointer-events-none transition-all";
+    } else {
+        toast.className =  "fixed top-5 right-5 px-4 py-3 rounded-xl shadow-lg bg-rose-600 text-white opacity-0 pointer-events-none transition-all";
+    }
+
+    setTimeout(() => toast.style.opacity = "1", 50);
+    setTimeout(() => toast.style.opacity = "0", 2500);
+}
+</script>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <script>
+      {% for category, message in messages %}
+        showToast("{{ message }}", "{{ category }}");
+      {% endfor %}
+    </script>
+  {% endif %}
+{% endwith %}
+
+  <body class="min-h-screen p-10 text-gray-100">
+
+    <div class="max-w-6xl mx-auto">
+
+      <!-- HEADER -->
+      <div class="mb-10 flex justify-between items-center">
+        <h1 class="text-5xl font-extrabold tracking-wide text-indigo-300 drop-shadow-lg">
+          ✨ TO-DO List
+        </h1>
+
+        <div class="flex gap-4">
+          <a
+            href="/add"
+            class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg neon transition"
+          >
+            + Tambah Task
+          </a>
+
+          <a
+            href="/logout"
+            class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-lg neon transition"
+          >
+            Logout
+          </a>
+        </div>
+      </div>
+
+      <!-- GLASS CONTAINER -->
+      <div class="glass rounded-3xl shadow-2xl p-6 border border-white/10">
+
+        <table class="min-w-full text-gray-200">
+          <thead class="border-b border-white/10">
+            <tr>
+              <th class="py-4 px-6 text-left font-semibold text-indigo-300">ID</th>
+              <th class="py-4 px-6 text-left font-semibold text-indigo-300">Task</th>
+              <th class="py-4 px-6 text-left font-semibold text-indigo-300">Description</th>
+              <th class="py-4 px-6 text-left font-semibold text-indigo-300">Status</th>
+              <th class="py-4 px-6 text-left font-semibold text-indigo-300">Aksi</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-white/10">
+            
+            {% for u in tasks %}
+            <tr class="hover:bg-white/5 transition">
+              <td class="py-4 px-6">{{ loop.index }}</td>
+
+              <td class="py-4 px-6 font-medium text-white">
+                {{ u.title }}
+              </td>
+
+              <td class="py-4 px-6 text-gray-300">
+                {{ u.description }}
+              </td>
+
+         
+              <td class="py-4 px-6">
+                <form action="/complete/{{ u.id }}" method="POST">
+                  <select
+                    name="is_complete"
+                    
+                    onchange="this.form.submit()"
+                    class="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-gray-100 
+                           focus:ring-2 focus:ring-cyan-300 focus:border-cyan-300 transition"
+                  >
+                    <option value="0" {% if not u.is_complete=='0' %}selected{% endif %}>Incomplete</option>
+                    <option value="1" {% if u.is_complete=='1' %}selected{% endif %}>Completed</option>
+                  </select>
+                </form>
+              </td>
+
+              <!-- FUTURISTIC BUTTON LINKS -->
+              <td class="py-4 px-6 flex gap-4">
+                <a
+                  href="/edit/{{ u.id }}"
+                  class="text-cyan-300 hover:text-cyan-200 font-medium transition"
+                >
+                  Edit
+                </a>
+
+                <a
+                  href="/delete/{{ u.id }}"
+                  onclick="return confirm('Hapus?')"
+                  class="text-red-400 hover:text-red-300 font-medium transition"
+                >
+                  Delete
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </body>
+</html>
